@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClaimCheck – Claims validation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#f2f5f4; --surface:#ffffff; --ink:#13211f; --muted:#5d6e6b; --line:#d9e1df;
+  --ok:#0f766e; --ok-bg:#d6efeb; --bad:#b42318; --bad-bg:#fbe3df; --wait:#a15c07; --wait-bg:#fbeacb;
+  --focus:#0f766e;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0d1513; --surface:#141f1c; --ink:#e6efed; --muted:#8fa5a1; --line:#25352f;
+    --ok:#3fc4b5; --ok-bg:#12332f; --bad:#ff8a7a; --bad-bg:#3a1b17; --wait:#f0b653; --wait-bg:#3a2a0d; --focus:#3fc4b5;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+a{color:var(--ok)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;height:60px}
+.brand{font-weight:600;font-size:17px;letter-spacing:-.01em}
+.brand i{display:inline-block;width:10px;height:10px;background:var(--ok);margin-right:8px;border-radius:2px 8px 2px 8px}
+.sp{flex:1}
+.status{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.on{background:var(--ok)} .dot.off{background:var(--bad)}
+header a{font-size:13px;text-decoration:none;border:1px solid var(--line);padding:5px 11px;border-radius:6px;color:var(--ink)}
+header a:hover{border-color:var(--ok)}
+ 
+.intake{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;padding:56px 0 40px;align-items:center}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.025em;margin:0 0 14px;font-weight:600;max-width:15em}
+.lead{color:var(--muted);max-width:34em;margin:0}
+.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:30px 24px;text-align:center;background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over,.drop:focus-within{border-color:var(--ok);background:var(--ok-bg)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop b{display:block;font-weight:600;margin-bottom:2px}
+.drop span{color:var(--muted);font-size:13px}
+.drop .file{margin-top:10px;font-size:13px;color:var(--ok);word-break:break-all}
+.btn{margin-top:12px;width:100%;border:0;border-radius:10px;padding:13px 18px;font:600 15px "IBM Plex Sans",system-ui,sans-serif;background:var(--ok);color:#fff;cursor:pointer}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#06201c}}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:not(:disabled):hover{filter:brightness(1.08)}
+ 
+#result{padding:8px 0 40px}
+.split{display:flex;height:46px;border-radius:12px;overflow:hidden;background:var(--line)}
+.split div{display:flex;align-items:center;padding:0 16px;font-weight:600;white-space:nowrap;min-width:0;transition:flex-grow .7s cubic-bezier(.2,.8,.2,1)}
+.split .a{background:var(--ok);color:#fff}
+.split .r{background:var(--bad);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .split .a{color:#06201c}:root:not([data-theme="light"]) .split .r{color:#2a0b07}}
+.rej{margin:18px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.rej li{display:flex;gap:12px;align-items:baseline;border-left:3px solid var(--bad);background:var(--surface);padding:8px 12px;border-radius:0 8px 8px 0;font-size:13.5px}
+.rej li span:first-child{font-size:13px;color:var(--bad);flex:none}
+.res-note{color:var(--muted);margin:10px 0 0;font-size:14px}
+ 
+.board{display:grid;grid-template-columns:1fr 320px;gap:32px;padding:8px 0 72px;align-items:start}
+.sum{margin:0 0 14px;font-size:20px;font-weight:600;letter-spacing:-.01em}
+.sum small{display:block;font-weight:400;font-size:14px;color:var(--muted);margin-top:2px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 13px;border-radius:99px;font:500 13px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.search{margin-left:auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px;border-radius:8px;font:14px "IBM Plex Sans",system-ui,sans-serif;min-width:200px}
+.tablebox{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:560px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th{position:sticky;top:0;background:var(--surface);text-align:left;font-weight:500;font-size:13px;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--line)}
+td{padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--paper)}
+td.n,th.n{text-align:right}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:500}
+.pill.Approved{background:var(--ok-bg);color:var(--ok)}
+.pill.Pending{background:var(--wait-bg);color:var(--wait)}
+.pill.Denied{background:var(--bad-bg);color:var(--bad)}
+.why{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.mini{border:1px solid var(--line);background:transparent;color:var(--ink);padding:4px 10px;border-radius:6px;font:500 12.5px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer}
+.mini:hover{border-color:var(--ok);color:var(--ok)}
+.empty{padding:36px 18px;text-align:center;color:var(--muted)}
+ 
+aside h2{font-size:16px;margin:0 0 4px;font-weight:600}
+aside p{margin:0 0 16px;color:var(--muted);font-size:13.5px}
+.bar{margin-bottom:15px}
+.bar .t{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px}
+.bar .t span:last-child{color:var(--muted)}
+.track{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.fill{height:100%;background:var(--bad);border-radius:5px;width:0;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.fill.low{background:var(--ok)}
+ 
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.banner{background:var(--bad-bg);color:var(--bad);padding:10px 0;font-size:14px}
+[hidden]{display:none!important}
+@media (max-width:860px){
+  .intake,.board{grid-template-columns:1fr;gap:28px}
+  .intake{padding-top:36px}
+  .search{margin-left:0;flex:1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* ---- 3D hero ---- */
+.hero{--surface:#0f2a27;--ink:#e8f5f2;--muted:#9fc0ba;--line:#2b4d47;--ok:#3fc4b5;--ok-bg:#12403a;--bad:#ff8a7a;--bad-bg:#3a1b17;--wait:#f0b653;--wait-bg:#3a2a0d;--focus:#7ce3d6;
+  position:relative;overflow:hidden;color:var(--ink);
+  background:radial-gradient(900px 520px at 78% 35%,#14524a 0%,transparent 60%),radial-gradient(700px 400px at 8% 0%,#0f3a35 0%,transparent 55%),#06181a}
+.hero-in{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center;min-height:620px;padding:56px 24px 80px;max-width:1180px;margin:0 auto}
+.hero h1{color:#fff;font-size:clamp(32px,4.6vw,54px)}
+.hero .lead{color:var(--muted)}
+.hero .btn{color:#06201c}
+.floor{position:absolute;left:-20%;right:-20%;bottom:-8%;height:58%;
+  background-image:linear-gradient(rgba(63,196,181,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(63,196,181,.3) 1px,transparent 1px);
+  background-size:56px 56px;transform:perspective(520px) rotateX(64deg);transform-origin:50% 100%;
+  -webkit-mask-image:linear-gradient(to top,#000 10%,transparent 85%);mask-image:linear-gradient(to top,#000 10%,transparent 85%);
+  animation:floor 4s linear infinite}
+@keyframes floor{to{background-position:0 56px}}
+.stage{perspective:1200px;perspective-origin:50% 40%;height:500px;display:flex;align-items:center;justify-content:center}
+.scene{position:relative;width:min(440px,100%);transform-style:preserve-3d;transform:rotateX(var(--rx,8deg)) rotateY(var(--ry,-14deg));transition:transform .15s ease-out}
+.plate{position:relative;transform:translateZ(70px);background:rgba(15,42,39,.86);border:1px solid var(--line);border-radius:18px;padding:18px;
+  box-shadow:0 40px 80px rgba(0,0,0,.55),0 0 0 1px rgba(63,196,181,.18),0 0 60px rgba(63,196,181,.12)}
+.fc{position:absolute;top:0;left:0;width:210px;padding:12px 14px;border-radius:12px;background:#12332f;border:1px solid var(--line);
+  box-shadow:0 22px 44px rgba(0,0,0,.5);font-size:13px;color:#e8f5f2;
+  transform:translate3d(var(--x),var(--y),var(--z)) rotateZ(var(--r,0deg));animation:bob 6s ease-in-out infinite;animation-delay:var(--d,0s)}
+.fc b{display:block;font-weight:500}
+.fc small{color:#9fc0ba;font-size:12.5px}
+.fc.ok{border-left:4px solid #3fc4b5}.fc.no{border-left:4px solid #ff8a7a}.fc.wt{border-left:4px solid #f0b653}
+@keyframes bob{50%{translate:0 -14px}}
+main #result{padding-top:32px}
+.lift{opacity:0;transform:perspective(1100px) rotateX(9deg) translateY(36px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.lift.in{opacity:1;transform:none}
+@media (max-width:860px){.hero-in{grid-template-columns:1fr;min-height:0;padding-top:40px}.stage{height:360px}}
+@media (max-width:700px){.fc{display:none}.scene{transform:none!important}}
+@media (prefers-reduced-motion:reduce){.floor,.fc{animation:none!important}.lift{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="brand"><i></i>ClaimCheck</span>
+    <span class="sp"></span>
+    <span class="status"><span class="dot" id="dot"></span><span id="stxt">Checking API</span></span>
+    <a href="/docs">API docs</a>
+  </div>
+</header>
+<div class="banner" id="banner" hidden><div class="wrap">Can’t reach the API. Start the server with <span class="mono">uvicorn app.main:app --reload</span> and open this page at <span class="mono">http://127.0.0.1:8000</span>.</div></div>
+ 
+<section class="hero">
+  <div class="floor" aria-hidden="true"></div>
+  <div class="hero-in">
+    <div>
+      <h1>Catch bad claims before the payer does</h1>
+      <p class="lead">Upload a batch of medical billing claims. Each row is checked for duplicates, missing IDs, invalid CPT codes, bad amounts and future dates. Clean claims are saved, the rest come back with the reason.</p>
+    </div>
+    <div class="stage">
+      <div class="scene">
+        <div class="plate">
+          <label class="drop" id="drop">
+            <input type="file" id="file" accept=".csv">
+            <b>Drop a claims CSV here</b>
+            <span>or click to choose a file</span>
+            <div class="file mono" id="fname"></div>
+          </label>
+          <button class="btn" id="go" disabled>Validate and save claims</button>
+        </div>
+        <div class="fc ok" aria-hidden="true" style="--x:-120px;--y:-130px;--z:-50px;--r:-5deg"><b class="mono">CLM1001</b><small>Approved, $1,500.00</small></div>
+        <div class="fc no" aria-hidden="true" style="--x:270px;--y:-90px;--z:-130px;--r:4deg;--d:-2s"><b class="mono">CLM1012</b><small>Missing patient ID</small></div>
+        <div class="fc wt" aria-hidden="true" style="--x:-140px;--y:250px;--z:-90px;--r:3deg;--d:-4s"><b class="mono">CLM1022</b><small>Invalid CPT code</small></div>
+        <div class="fc no" aria-hidden="true" style="--x:290px;--y:215px;--z:120px;--r:-4deg;--d:-1s"><b class="mono">CLM1005</b><small>Duplicate claim</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<main class="wrap">
+ 
+  <section id="result" hidden aria-live="polite">
+    <div class="split" id="split"></div>
+    <p class="res-note" id="resnote"></p>
+    <ul class="rej" id="rej"></ul>
+  </section>
+ 
+  <section class="board">
+    <div>
+      <h2 class="sum" id="sum">Claims ledger</h2>
+      <div class="tools">
+        <div class="chips" id="chips"></div>
+        <input class="search" id="q" type="search" placeholder="Search claim, patient or payer" aria-label="Search claims">
+      </div>
+      <div class="tablebox">
+        <table>
+          <thead><tr><th>Claim</th><th>Patient</th><th>Payer</th><th>CPT</th><th class="n">Billed</th><th>Status</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <aside>
+      <h2>Denial rate by payer</h2>
+      <p>Highest first. This shows where revenue is being lost.</p>
+      <div id="bars"></div>
+    </aside>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+ 
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => "$" + Number(n || 0).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+let claims = [], filter = "All", query = "", chosen = null;
+ 
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.remove("show"), 3200);
+}
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  let data = null; try { data = await r.json(); } catch(e) {}
+  if(!r.ok) throw new Error((data && data.detail) ? (typeof data.detail === "string" ? data.detail : "Request failed") : "Request failed (" + r.status + ")");
+  return data;
+}
+function setStatus(ok){
+  $("#dot").className = "dot " + (ok ? "on" : "off");
+  $("#stxt").textContent = ok ? "API connected" : "API offline";
+  $("#banner").hidden = ok;
+}
+ 
+/* file picking */
+const drop = $("#drop"), input = $("#file");
+function pick(f){
+  if(!f) return;
+  if(!/\.csv$/i.test(f.name)){ toast("Choose a .csv file"); return; }
+  chosen = f; $("#fname").textContent = f.name + " (" + Math.max(1, Math.round(f.size/1024)) + " KB)"; $("#go").disabled = false;
+}
+input.addEventListener("change", () => pick(input.files[0]));
+["dragenter","dragover"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", ev => pick(ev.dataTransfer.files[0]));
+ 
+/* upload */
+$("#go").addEventListener("click", async () => {
+  if(!chosen) return;
+  const btn = $("#go"); btn.disabled = true; btn.textContent = "Validating…";
+  try{
+    const fd = new FormData(); fd.append("file", chosen);
+    const d = await api("/claims/upload", {method:"POST", body:fd});
+    showResult(d); await load();
+    toast(d.accepted + " claims saved, " + d.rejected + " rejected");
+  }catch(e){ toast("Upload failed: " + e.message); }
+  btn.textContent = "Validate and save claims"; btn.disabled = false;
+});
+function showResult(d){
+  const total = d.accepted + d.rejected || 1;
+  $("#result").hidden = false;
+  $("#split").innerHTML =
+    '<div class="a" style="flex-grow:0">' + d.accepted + ' accepted</div>' +
+    '<div class="r" style="flex-grow:0">' + d.rejected + ' rejected</div>';
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const [a, r] = $("#split").children;
+    a.style.flexGrow = d.accepted / total * 100; r.style.flexGrow = d.rejected / total * 100;
+    if(!d.accepted) a.style.display = "none"; if(!d.rejected) r.style.display = "none";
+  }));
+  $("#resnote").textContent = d.rejected ? "Fix these rows in the source file and upload again." : "Every row passed validation.";
+  $("#rej").innerHTML = (d.rejected_details || []).map(x =>
+    '<li><span class="mono">' + esc(x.claim_id) + '</span><span>' + esc(String(x.error).replace(/;\s*$/, "")) + '</span></li>').join("");
+  $("#result").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+ 
+/* ledger */
+function renderChips(){
+  const names = ["All","Approved","Pending","Denied"];
+  $("#chips").innerHTML = names.map(n => {
+    const c = n === "All" ? claims.length : claims.filter(x => x.status === n).length;
+    return '<button class="chip" data-f="' + n + '" aria-pressed="' + (filter === n) + '">' + n + ' ' + c + '</button>';
+  }).join("");
+}
+function renderRows(){
+  const q = query.toLowerCase();
+  const list = claims.filter(c => (filter === "All" || c.status === filter) &&
+    (!q || [c.claim_id, c.patient_name, c.payer].some(v => String(v || "").toLowerCase().includes(q))));
+  $("#rows").innerHTML = list.length ? list.map(c =>
+    '<tr><td class="mono">' + esc(c.claim_id) + '</td><td>' + esc(c.patient_name) + '</td><td>' + esc(c.payer) +
+    '</td><td class="mono">' + esc(c.cpt_code) + '</td><td class="n mono">' + money(c.billed_amount) +
+    '</td><td><span class="pill ' + esc(c.status) + '">' + esc(c.status) + '</span>' +
+    (c.status === "Denied" && c.denial_reason ? '<span class="why">' + esc(c.denial_reason) + '</span>' : '') +
+    '</td><td>' + (c.status === "Denied" ? '<button class="mini" data-id="' + esc(c.claim_id) + '">Resubmit</button>' : '') + '</td></tr>').join("")
+    : '<tr><td colspan="7" class="empty">' + (claims.length ? "No claims match this filter." : "No claims yet. Upload a CSV to get started.") + '</td></tr>';
+}
+function renderSummary(){
+  const n = claims.length, d = claims.filter(c => c.status === "Denied").length;
+  $("#sum").innerHTML = n ? n + ' claims saved, ' + d + ' denied (' + Math.round(d / n * 100) + '%)<small>Denied claims can be resubmitted once fixed.</small>' : 'Claims ledger';
+}
+function renderBars(rows){
+  rows = (rows || []).slice().sort((a, b) => b.denial_rate_pct - a.denial_rate_pct);
+  $("#bars").innerHTML = rows.length ? rows.map(r =>
+    '<div class="bar"><div class="t"><span>' + esc(r.payer) + '</span><span>' + r.denial_rate_pct + '% · ' + r.denied + ' of ' + r.total + '</span></div>' +
+    '<div class="track"><div class="fill' + (r.denial_rate_pct < 15 ? ' low' : '') + '" data-w="' + r.denial_rate_pct + '"></div></div></div>').join("")
+    : '<p>No data yet.</p>';
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.w + "%")));
+}
+async function load(){
+  try{
+    const [c, s] = await Promise.all([api("/claims"), api("/reports/denial-summary")]);
+    claims = c; setStatus(true);
+    renderChips(); renderRows(); renderSummary(); renderBars(s);
+  }catch(e){ setStatus(false); renderChips(); renderRows(); }
+}
+$("#chips").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if(b){ filter = b.dataset.f; renderChips(); renderRows(); } });
+$("#q").addEventListener("input", e => { query = e.target.value; renderRows(); });
+$("#rows").addEventListener("click", async e => {
+  const b = e.target.closest("[data-id]"); if(!b) return;
+  b.disabled = true;
+  try{ await api("/claims/" + encodeURIComponent(b.dataset.id) + "/resubmit", {method:"PUT"}); toast(b.dataset.id + " moved to Pending"); await load(); }
+  catch(err){ toast(err.message); b.disabled = false; }
+});
+/* 3D tilt that follows the pointer */
+const hero = document.querySelector(".hero"), scene = document.querySelector(".scene");
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  hero.addEventListener("pointermove", e => {
+    const r = hero.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    scene.style.setProperty("--ry", (-14 + x * 28) + "deg");
+    scene.style.setProperty("--rx", (8 - y * 22) + "deg");
+  });
+  hero.addEventListener("pointerleave", () => {
+    scene.style.setProperty("--ry", "-14deg"); scene.style.setProperty("--rx", "8deg");
+  });
+}
+/* ledger rises into view */
+const board = document.querySelector(".board");
+board.classList.add("lift");
+new IntersectionObserver((es, o) => es.forEach(e => {
+  if(e.isIntersecting){ e.target.classList.add("in"); o.unobserve(e.target); }
+}), {threshold: .05}).observe(board);
+load();
+</script>
+</body>
+</html>
+ 

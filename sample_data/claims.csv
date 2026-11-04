@@ -1,0 +1,42 @@
+claim_id,patient_id,patient_name,service_date,cpt_code,diagnosis_code,payer,billed_amount,status,denial_reason
+CLM1001,P001,Ravi Kumar,2026-09-02,99213,E11.9,Aetna,1500.00,Approved,
+CLM1002,P002,Priya Nair,2026-09-03,99214,I10,Cigna,2200.00,Approved,
+CLM1003,P003,John Smith,2026-09-03,85025,J06.9,UnitedHealthcare,800.00,Denied,Missing prior authorization
+CLM1004,P004,Anita Rao,2026-09-04,80053,E11.9,Medicare,1200.00,Approved,
+CLM1005,P005,Mohan Das,2026-09-05,71046,J45.909,BlueCross,2500.00,Pending,
+CLM1005,P005,Mohan Das,2026-09-05,71046,J45.909,BlueCross,2500.00,Pending,
+CLM1006,P006,Sara Khan,2026-09-06,93000,R07.9,Aetna,1800.00,Denied,Invalid diagnosis code
+CLM1007,P007,David Lee,2026-09-06,36415,I10,Cigna,300.00,Approved,
+CLM1008,P008,Meena Iyer,2026-09-07,99203,M54.5,UnitedHealthcare,2800.00,Approved,
+CLM1009,P009,Arjun Patel,2026-09-08,97110,M54.5,Medicare,1600.00,Pending,
+CLM1010,P010,Linda Brown,2026-09-08,99213,K21.9,BlueCross,1500.00,Denied,Duplicate claim
+CLM1011,P011,Suresh Babu,2026-09-09,81002,E11.9,Aetna,400.00,Approved,
+CLM1012,,Kavya Reddy,2026-09-09,99214,I10,Cigna,2200.00,Pending,
+CLM1013,P013,Tom Wilson,2026-09-10,85025,J06.9,UnitedHealthcare,800.00,Approved,
+CLM1014,P014,Divya Menon,2026-09-10,80053,E11.9,Medicare,1200.00,Approved,
+CLM1015,P015,Ali Hassan,2026-09-11,71046,J45.909,BlueCross,2500.00,Denied,Missing prior authorization
+CLM1016,P016,Nisha Gupta,2026-09-12,93000,R07.9,Aetna,1800.00,Approved,
+CLM1017,P017,Peter Clark,2026-09-12,36415,I10,Cigna,300.00,Pending,
+CLM1018,P018,Rekha Sharma,2026-09-13,99203,M54.5,UnitedHealthcare,-2800.00,Pending,
+CLM1019,P019,Vijay Anand,2026-09-14,97110,M54.5,Medicare,1600.00,Approved,
+CLM1020,P020,Emma Davis,2026-09-14,99213,K21.9,BlueCross,1500.00,Approved,
+CLM1021,P021,Karthik Raj,2026-09-15,81002,E11.9,Aetna,400.00,Denied,Service not covered
+CLM1022,P022,Sneha Pillai,2026-09-15,ABC12,I10,Cigna,2200.00,Pending,
+CLM1023,P023,Mark Taylor,2026-09-16,85025,J06.9,UnitedHealthcare,800.00,Approved,
+CLM1024,P024,Lakshmi Devi,2026-09-17,80053,E11.9,Medicare,1200.00,Approved,
+CLM1025,P025,Imran Sheikh,2026-09-17,71046,J45.909,BlueCross,2500.00,Denied,Invalid diagnosis code
+CLM1026,P026,Julia Roberts,2026-09-18,93000,R07.9,Aetna,1800.00,Approved,
+CLM1027,,Hari Prasad,2026-09-19,36415,I10,Cigna,300.00,Pending,
+CLM1028,P028,Fatima Noor,2026-09-19,99203,M54.5,UnitedHealthcare,2800.00,Approved,
+CLM1029,P029,George Miller,2026-09-20,97110,M54.5,Medicare,1600.00,Denied,Missing prior authorization
+CLM1030,P030,Anjali Verma,2026-09-21,99213,K21.9,,1500.00,Pending,
+CLM1031,P031,Naveen Kumar,2026-09-21,81002,E11.9,Aetna,400.00,Approved,
+CLM1032,P032,Susan White,2026-09-22,99214,I10,Cigna,2200.00,Approved,
+CLM1033,P033,Ramesh Babu,2026-09-23,85025,J06.9,UnitedHealthcare,0.00,Pending,
+CLM1034,P034,Pooja Singh,2026-09-23,80053,E11.9,Medicare,1200.00,Approved,
+CLM1035,P035,Henry Adams,2026-09-24,71046,J45.909,BlueCross,2500.00,Denied,Service not covered
+CLM1036,P036,Revathi S,2026-09-25,9921,R07.9,Aetna,1800.00,Pending,
+CLM1037,P037,Daniel Moore,2026-09-25,36415,I10,Cigna,300.00,Approved,
+CLM1038,P038,Geetha Rani,2027-03-15,99203,M54.5,UnitedHealthcare,2800.00,Pending,
+CLM1039,P039,Chris Evans,2026-09-26,97110,M54.5,Medicare,1600.00,Approved,
+CLM1040,P040,Deepa Nair,2026-09-27,99213,K21.9,BlueCross,1500.00,Denied,Duplicate claim
