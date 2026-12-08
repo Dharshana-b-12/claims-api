@@ -66,3 +66,4 @@ def resubmit(claim_id: str, db: Session = Depends(get_db)):
     claim.denial_reason = None
     db.commit()
     return {"claim_id": claim_id, "new_status": "Pending"}
+# Claims Validation API
